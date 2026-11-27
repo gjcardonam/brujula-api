@@ -108,4 +108,21 @@ class CalculadoraDeProgresoTest {
         assertEquals(Progreso.Celda.EN_CAMINO,
                 CalculadoraDeProgreso.calcular(mitad, List.of(), COMPONENTES, LUNES).mapa().get(0).nivel());
     }
+
+    @Test
+    void el_perfil_compara_esta_semana_con_la_semana_pasada() {
+        Instant hoy = LUNES.plus(Duration.ofDays(30));
+        List<Intento> intentos = List.of(
+                intento(9, true, 3, LUNES),
+                intento(1, false, 3, hoy.minus(Duration.ofDays(10))), intento(2, false, 3, hoy.minus(Duration.ofDays(9))),
+                intento(3, true, 3, hoy.minus(Duration.ofDays(2))), intento(4, true, 3, hoy.minus(Duration.ofDays(1))));
+
+        Progreso.Area algebra = CalculadoraDeProgreso.calcular(intentos, List.of(), COMPONENTES, hoy).perfil().stream()
+                .filter(a -> a.tipo().equals(Progreso.COMPONENTE)).findFirst().orElseThrow();
+
+        assertEquals(0, algebra.antes().signum());
+        assertEquals(100, algebra.ahora().intValue());
+        assertEquals(2, algebra.intentosAhora());
+        assertEquals(2, algebra.intentosAntes());
+    }
 }

@@ -5,7 +5,14 @@ import java.time.Instant;
 import java.util.List;
 
 public record Progreso(List<Celda> mapa, Actividad actividad, Confianza confianza,
-                       List<PuntoDeSimulacro> simulacros, List<Logro> logros) {
+                       List<PuntoDeSimulacro> simulacros, List<Logro> logros, List<Area> perfil) {
+
+    public static final String COMPONENTE = "COMPONENTE";
+    public static final String COMPETENCIA = "COMPETENCIA";
+
+    public record Area(String tipo, Long id, String nombre, long intentosAhora, BigDecimal ahora,
+                       long intentosAntes, BigDecimal antes) {
+    }
 
     public record Celda(Long idComponente, String componente, Long idCompetencia, String competencia,
                         long intentos, long correctas, BigDecimal porcentaje, String nivel) {

@@ -3,6 +3,7 @@ package co.edu.udea.brujula.dominio.servicio;
 import co.edu.udea.brujula.dominio.modelo.Intento;
 import co.edu.udea.brujula.dominio.modelo.Simulacro;
 import co.edu.udea.brujula.dominio.modelo.consulta.ComponentesDelBanco;
+import co.edu.udea.brujula.dominio.modelo.consulta.DesempenoPorArea;
 import co.edu.udea.brujula.dominio.modelo.consulta.Progreso;
 
 import java.math.BigDecimal;
@@ -33,6 +34,7 @@ public final class CalculadoraDeProgreso {
     private static final int MINIMO_PARA_DOMINAR = 3;
     private static final int UMBRAL_DE_DOMINIO = 70;
     private static final int UMBRAL_POR_REFORZAR = 40;
+    private static final int DIAS_POR_SEMANA = 7;
 
     private CalculadoraDeProgreso() {
     }
@@ -44,7 +46,7 @@ public final class CalculadoraDeProgreso {
                 .toList();
         List<Progreso.PuntoDeSimulacro> puntos = puntosDeSimulacro(enOrden, finalizados);
         return new Progreso(mapa(enOrden), actividad(enOrden, ahora), confianza(enOrden), puntos,
-                logros(enOrden, finalizados, puntos, componentes));
+                logros(enOrden, finalizados, puntos, componentes), perfil(enOrden, ahora));
     }
 
     private static List<Progreso.Celda> mapa(List<Intento> intentos) {
@@ -58,6 +60,35 @@ public final class CalculadoraDeProgreso {
                     muestra.ejercicio().competencia().id(), muestra.ejercicio().competencia().nombre(),
                     grupo.size(), correctas, Porcentajes.de(correctas, grupo.size()), nivelDe(grupo));
         }).toList();
+    }
+
+    private static List<Progreso.Area> perfil(List<Intento> intentos, Instant ahora) {
+        Instant corte = ahora.minus(java.time.Duration.ofDays(DIAS_POR_SEMANA));
+        Instant inicioAnterior = corte.minus(java.time.Duration.ofDays(DIAS_POR_SEMANA));
+        List<Intento> recientes = intentos.stream().filter(i -> !i.respondidoEn().isBefore(corte)).toList();
+        List<Intento> anteriores = intentos.stream()
+                .filter(i -> i.respondidoEn().isBefore(corte) && !i.respondidoEn().isBefore(inicioAnterior)).toList();
+        List<Progreso.Area> areas = new ArrayList<>();
+        agregarAreas(areas, Progreso.COMPONENTE, CalculadoraDeDesempeno.porComponente(intentos),
+                CalculadoraDeDesempeno.porComponente(recientes), CalculadoraDeDesempeno.porComponente(anteriores));
+        agregarAreas(areas, Progreso.COMPETENCIA, CalculadoraDeDesempeno.porCompetencia(intentos),
+                CalculadoraDeDesempeno.porCompetencia(recientes), CalculadoraDeDesempeno.porCompetencia(anteriores));
+        return areas;
+    }
+
+    private static void agregarAreas(List<Progreso.Area> destino, String tipo, List<DesempenoPorArea> todas,
+                                     List<DesempenoPorArea> recientes, List<DesempenoPorArea> anteriores) {
+        for (DesempenoPorArea area : todas) {
+            DesempenoPorArea ahora = buscar(recientes, area.id());
+            DesempenoPorArea antes = buscar(anteriores, area.id());
+            destino.add(new Progreso.Area(tipo, area.id(), area.nombre(),
+                    ahora == null ? 0 : ahora.intentos(), ahora == null ? null : ahora.porcentaje(),
+                    antes == null ? 0 : antes.intentos(), antes == null ? null : antes.porcentaje()));
+        }
+    }
+
+    private static DesempenoPorArea buscar(List<DesempenoPorArea> areas, Long id) {
+        return areas.stream().filter(a -> a.id().equals(id)).findFirst().orElse(null);
     }
 
     private static String nivelDe(List<Intento> enOrden) {
