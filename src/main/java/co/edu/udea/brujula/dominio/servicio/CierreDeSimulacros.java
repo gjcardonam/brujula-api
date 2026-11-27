@@ -43,7 +43,8 @@ public class CierreDeSimulacros {
         }
         int umbral = parametros.entero(ParametrosDelSistema.UMBRAL_RECOMENDACION_PCT, UMBRAL_POR_DEFECTO);
         List<Recomendacion> recomendaciones =
-                GeneradorDeRecomendaciones.generar(intentos.delSimulacro(simulacro.id()), umbral);
+                GeneradorDeRecomendaciones.generarDe(CalculadoraDeDesempeno.calificar(
+                        intentos.delSimulacro(simulacro.id()), simulacros.preguntasDe(simulacro.id())), umbral);
         if (!recomendaciones.isEmpty()) {
             simulacros.guardarRecomendaciones(simulacro.id(), recomendaciones);
         }

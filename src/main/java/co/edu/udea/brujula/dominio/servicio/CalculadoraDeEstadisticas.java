@@ -2,10 +2,13 @@ package co.edu.udea.brujula.dominio.servicio;
 
 import co.edu.udea.brujula.dominio.modelo.Intento;
 import co.edu.udea.brujula.dominio.modelo.Simulacro;
+import co.edu.udea.brujula.dominio.modelo.consulta.ComponentesDelBanco;
 import co.edu.udea.brujula.dominio.modelo.consulta.DesempenoPorArea;
 import co.edu.udea.brujula.dominio.modelo.consulta.Estadisticas;
 
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -20,6 +23,13 @@ public final class CalculadoraDeEstadisticas {
     }
 
     public static Estadisticas calcular(List<Intento> intentos, List<Simulacro> simulacrosFinalizados) {
+        Instant ahora = intentos.stream().map(Intento::respondidoEn).max(Comparator.naturalOrder())
+                .orElse(Instant.EPOCH);
+        return calcular(intentos, simulacrosFinalizados, List.of(), ahora);
+    }
+
+    public static Estadisticas calcular(List<Intento> intentos, List<Simulacro> simulacrosFinalizados,
+                                        List<ComponentesDelBanco.Conteo> componentes, Instant ahora) {
         long total = intentos.size();
         long correctas = intentos.stream().filter(Intento::correcto).count();
         Estadisticas.Resumen resumen = new Estadisticas.Resumen(total, correctas, total - correctas,
@@ -29,7 +39,8 @@ public final class CalculadoraDeEstadisticas {
         return new Estadisticas(sinDatos, sinDatos ? Estadisticas.SIN_DATOS : null, resumen,
                 desempeno(CalculadoraDeDesempeno.porComponente(intentos)),
                 desempeno(CalculadoraDeDesempeno.porCompetencia(intentos)),
-                porConfianza(intentos), resumirSimulacros(intentos, simulacrosFinalizados));
+                porConfianza(intentos), resumirSimulacros(intentos, simulacrosFinalizados),
+                CalculadoraDeProgreso.calcular(intentos, simulacrosFinalizados, componentes, ahora));
     }
 
     private static List<Estadisticas.Desempeno> desempeno(List<DesempenoPorArea> areas) {
@@ -70,9 +81,10 @@ public final class CalculadoraDeEstadisticas {
         long segundos = 0;
         for (Simulacro simulacro : simulacros) {
             List<Intento> respondidos = porSimulacro.getOrDefault(simulacro.id(), List.of());
-            if (!respondidos.isEmpty()) {
+            long total = simulacro.tienePreguntasFijas() ? simulacro.totalPreguntas() : respondidos.size();
+            if (total > 0) {
                 long correctas = respondidos.stream().filter(Intento::correcto).count();
-                sumaDePorcentajes += correctas * 100.0 / respondidos.size();
+                sumaDePorcentajes += correctas * 100.0 / total;
                 conRespuestas++;
             }
             ejercicios += respondidos.size();

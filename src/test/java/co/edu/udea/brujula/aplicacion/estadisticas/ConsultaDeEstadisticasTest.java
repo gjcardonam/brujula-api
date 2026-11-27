@@ -1,6 +1,7 @@
 package co.edu.udea.brujula.aplicacion.estadisticas;
 
 import co.edu.udea.brujula.apoyo.Datos;
+import co.edu.udea.brujula.apoyo.dobles.EjerciciosEnMemoria;
 import co.edu.udea.brujula.apoyo.dobles.IntentosEnMemoria;
 import co.edu.udea.brujula.apoyo.dobles.ParametrosEnMemoria;
 import co.edu.udea.brujula.apoyo.dobles.RelojFijo;
@@ -26,7 +27,8 @@ class ConsultaDeEstadisticasTest {
     private final IntentosEnMemoria intentos = new IntentosEnMemoria();
     private final RelojFijo reloj = new RelojFijo();
     private final CierreDeSimulacros cierre = new CierreDeSimulacros(simulacros, intentos, new ParametrosEnMemoria());
-    private final ConsultaDeEstadisticas consulta = new ConsultaDeEstadisticas(intentos, simulacros, cierre, reloj);
+    private final ConsultaDeEstadisticas consulta = new ConsultaDeEstadisticas(intentos, simulacros, cierre, reloj,
+            new EjerciciosEnMemoria());
 
     @Test
     void sin_actividad_devuelve_el_mensaje_informativo() {

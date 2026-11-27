@@ -31,8 +31,10 @@ import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -111,8 +113,30 @@ public class IntentoAdaptador implements IntentoRepositorio {
 
     @Override
     public LimiteDeReintentos.Practica practicaDe(Long idEstudiante, Long idEjercicio) {
-        Object[] fila = intentos.practicaDe(idEstudiante, idEjercicio).get(0);
-        return new LimiteDeReintentos.Practica((Long) fila[0], (Instant) fila[1]);
+        return practicasDe(idEstudiante, idEjercicio).getOrDefault(idEjercicio,
+                LimiteDeReintentos.Practica.sinIntentos());
+    }
+
+    @Override
+    public Map<Long, LimiteDeReintentos.Practica> practicasDe(Long idEstudiante) {
+        return practicasDe(idEstudiante, null);
+    }
+
+    private Map<Long, LimiteDeReintentos.Practica> practicasDe(Long idEstudiante, Long idEjercicio) {
+        Map<Long, LimiteDeReintentos.Practica> practicas = new HashMap<>();
+        for (Object[] fila : intentos.practicas(idEstudiante, idEjercicio)) {
+            practicas.put(((Number) fila[0]).longValue(), new LimiteDeReintentos.Practica(
+                    ((Number) fila[1]).longValue(), instante(fila[2]), Boolean.TRUE.equals(fila[3])));
+        }
+        return practicas;
+    }
+
+    private static Instant instante(Object valor) {
+        if (valor instanceof Instant instante) return instante;
+        if (valor instanceof java.time.OffsetDateTime fecha) return fecha.toInstant();
+        if (valor instanceof java.time.ZonedDateTime fecha) return fecha.toInstant();
+        if (valor instanceof java.sql.Timestamp fecha) return fecha.toInstant();
+        throw new IllegalStateException("Fecha con un tipo inesperado: " + valor);
     }
 
     @Override
@@ -142,7 +166,7 @@ public class IntentoAdaptador implements IntentoRepositorio {
     @Override
     public Pagina<co.edu.udea.brujula.dominio.modelo.consulta.ResumenDeIntento> historialDe(Long idEstudiante,
                                                                                            int pagina, int tamano) {
-        Page<IntentoEntidad> encontrados = intentos.findByIdUsuarioOrderByRespondidoEnDescIdDesc(
+        Page<IntentoEntidad> encontrados = intentos.findByIdUsuarioAndIdSimulacroIsNullOrderByRespondidoEnDescIdDesc(
                 idEstudiante, PageRequest.of(pagina, tamano));
         List<co.edu.udea.brujula.dominio.modelo.consulta.ResumenDeIntento> filas =
                 encontrados.getContent().stream().map(intento -> {

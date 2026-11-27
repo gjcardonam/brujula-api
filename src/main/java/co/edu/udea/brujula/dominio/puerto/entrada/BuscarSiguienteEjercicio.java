@@ -5,5 +5,5 @@ public interface BuscarSiguienteEjercicio {
     record Siguiente(boolean hayMas, Long idEjercicio, String mensaje) {
     }
 
-    Siguiente buscar(Long idEstudiante, Long idEjercicioActual, Long idComponente);
+    Siguiente buscar(Long idEstudiante, Long idEjercicioActual, Long idComponente, Long idCompetencia);
 }

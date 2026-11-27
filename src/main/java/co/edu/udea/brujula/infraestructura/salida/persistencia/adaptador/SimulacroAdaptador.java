@@ -1,6 +1,7 @@
 package co.edu.udea.brujula.infraestructura.salida.persistencia.adaptador;
 
 import co.edu.udea.brujula.dominio.excepcion.Conflicto;
+import co.edu.udea.brujula.dominio.modelo.Ejercicio;
 import co.edu.udea.brujula.dominio.modelo.Pagina;
 import co.edu.udea.brujula.dominio.modelo.Recomendacion;
 import co.edu.udea.brujula.dominio.modelo.Simulacro;
@@ -11,6 +12,7 @@ import co.edu.udea.brujula.infraestructura.salida.persistencia.entidad.Simulacro
 import co.edu.udea.brujula.infraestructura.salida.persistencia.repositorio.CompetenciaJpa;
 import co.edu.udea.brujula.infraestructura.salida.persistencia.repositorio.ComponenteJpa;
 import co.edu.udea.brujula.infraestructura.salida.persistencia.repositorio.DuracionSimulacroJpa;
+import co.edu.udea.brujula.infraestructura.salida.persistencia.repositorio.EjercicioJpa;
 import co.edu.udea.brujula.infraestructura.salida.persistencia.repositorio.RecomendacionJpa;
 import co.edu.udea.brujula.infraestructura.salida.persistencia.repositorio.SimulacroJpa;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -29,15 +31,17 @@ public class SimulacroAdaptador implements SimulacroRepositorio {
     private final DuracionSimulacroJpa duraciones;
     private final ComponenteJpa componentes;
     private final CompetenciaJpa competencias;
+    private final EjercicioJpa ejercicios;
 
     public SimulacroAdaptador(SimulacroJpa simulacros, RecomendacionJpa recomendaciones,
                               DuracionSimulacroJpa duraciones, ComponenteJpa componentes,
-                              CompetenciaJpa competencias) {
+                              CompetenciaJpa competencias, EjercicioJpa ejercicios) {
         this.simulacros = simulacros;
         this.recomendaciones = recomendaciones;
         this.duraciones = duraciones;
         this.componentes = componentes;
         this.competencias = competencias;
+        this.ejercicios = ejercicios;
     }
 
     @Override
@@ -49,6 +53,8 @@ public class SimulacroAdaptador implements SimulacroRepositorio {
         entidad.setFin(simulacro.fin());
         entidad.setEstado(simulacro.estado());
         entidad.setTiempoUtilizadoSeg(simulacro.tiempoUtilizadoSeg());
+        entidad.setTotalPreguntas(simulacro.totalPreguntas() == null ? null
+                : simulacro.totalPreguntas().shortValue());
         try {
             simulacro.asignarId(simulacros.saveAndFlush(entidad).getId());
             return simulacro;
@@ -91,6 +97,28 @@ public class SimulacroAdaptador implements SimulacroRepositorio {
                 idEstudiante, Simulacro.FINALIZADO, PageRequest.of(pagina, tamano));
         return Pagina.de(encontrados.getContent().stream().map(Mapeador::aDominio).toList(),
                 encontrados.getNumber(), encontrados.getSize(), encontrados.getTotalElements());
+    }
+
+    @Override
+    public void descartar(Long idSimulacro) {
+        simulacros.borrarIntentos(idSimulacro);
+        simulacros.borrarPreguntas(idSimulacro);
+        simulacros.borrarRecomendaciones(idSimulacro);
+        simulacros.borrarSimulacro(idSimulacro);
+    }
+
+    @Override
+    public void guardarPreguntas(Long idSimulacro, List<Ejercicio> preguntas) {
+        for (int i = 0; i < preguntas.size(); i++) {
+            simulacros.agregarPregunta(idSimulacro, i + 1, preguntas.get(i).id());
+        }
+    }
+
+    @Override
+    public List<Ejercicio> preguntasDe(Long idSimulacro) {
+        return simulacros.preguntasDe(idSimulacro).stream()
+                .map(id -> ejercicios.buscarCompleto(id).map(Mapeador::aDominio).orElseThrow())
+                .toList();
     }
 
     @Override

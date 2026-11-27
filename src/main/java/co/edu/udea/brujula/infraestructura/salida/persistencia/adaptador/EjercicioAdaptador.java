@@ -4,6 +4,7 @@ import co.edu.udea.brujula.dominio.modelo.Ejercicio;
 import co.edu.udea.brujula.dominio.modelo.Opcion;
 import co.edu.udea.brujula.dominio.modelo.Pagina;
 import co.edu.udea.brujula.dominio.modelo.consulta.ComponentesDelBanco;
+import co.edu.udea.brujula.dominio.servicio.LimiteDeReintentos;
 import co.edu.udea.brujula.dominio.puerto.salida.EjercicioRepositorio;
 import co.edu.udea.brujula.infraestructura.salida.persistencia.Mapeador;
 import co.edu.udea.brujula.infraestructura.salida.persistencia.entidad.EjercicioEntidad;
@@ -45,8 +46,9 @@ public class EjercicioAdaptador implements EjercicioRepositorio {
     }
 
     @Override
-    public Pagina<Ejercicio> buscar(Long idComponente, boolean soloActivos, int pagina, int tamano) {
-        Page<EjercicioEntidad> encontrados = ejercicios.listar(soloActivos, idComponente,
+    public Pagina<Ejercicio> buscar(Long idComponente, Long idCompetencia, boolean soloActivos, int pagina,
+                                    int tamano) {
+        Page<EjercicioEntidad> encontrados = ejercicios.listar(soloActivos, idComponente, idCompetencia,
                 PageRequest.of(pagina, tamano));
         return Pagina.de(encontrados.getContent().stream().map(Mapeador::aDominioSinOpciones).toList(),
                 encontrados.getNumber(), encontrados.getSize(), encontrados.getTotalElements());
@@ -72,10 +74,15 @@ public class EjercicioAdaptador implements EjercicioRepositorio {
     }
 
     @Override
-    public Optional<Long> siguienteParaPractica(Long idActual, Long idComponente, Long idEstudiante,
-                                                int maximoDeIntentos, int horasDeEspera) {
-        return ejercicios.siguienteParaPractica(idActual, idComponente, idEstudiante, maximoDeIntentos,
-                horasDeEspera);
+    public Optional<Long> siguienteParaPractica(Long idActual, Long idComponente, Long idCompetencia,
+                                                Long idEstudiante, LimiteDeReintentos.Descanso descanso) {
+        return ejercicios.siguienteParaPractica(idActual == null ? 0L : idActual, idComponente, idCompetencia,
+                idEstudiante, descanso.horasTrasFallo(), descanso.horasTrasAcierto());
+    }
+
+    @Override
+    public List<Ejercicio> activos() {
+        return ejercicios.activos().stream().map(Mapeador::aDominioSinOpciones).toList();
     }
 
     @Override

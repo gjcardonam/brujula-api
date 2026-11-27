@@ -33,7 +33,7 @@ class InicioDeSimulacroTest {
     private final EjerciciosEnMemoria ejercicios = new EjerciciosEnMemoria();
     private final RelojFijo reloj = new RelojFijo();
     private final InicioDeSimulacro inicio = new InicioDeSimulacro(simulacros, ejercicios, new CatalogosEnMemoria(),
-            new CierreDeSimulacros(simulacros, intentos, new ParametrosEnMemoria()), reloj);
+            new ParametrosEnMemoria(), new CierreDeSimulacros(simulacros, intentos, new ParametrosEnMemoria()), reloj);
 
     @Test
     void crea_el_simulacro_con_la_duracion_elegida_y_la_hora_de_inicio() {

@@ -36,9 +36,10 @@ public class ListadoDeSimulacros implements ListarSimulacros {
         return simulacros.finalizadosDe(idEstudiante, Math.max(0, pagina), TAMANO_PAGINA).mapear(simulacro -> {
             long respondidos = intentos.respondidosEn(simulacro.id());
             long correctas = intentos.correctasEn(simulacro.id());
+            long total = simulacro.tienePreguntasFijas() ? simulacro.totalPreguntas() : respondidos;
             return new ResumenDeSimulacro(simulacro.id(), simulacro.inicio(), simulacro.fin(),
-                    simulacro.duracion().minutos(), simulacro.tiempoUtilizadoSeg(), respondidos, correctas,
-                    respondidos - correctas, Porcentajes.de(correctas, respondidos));
+                    simulacro.duracion().minutos(), simulacro.tiempoUtilizadoSeg(), total, respondidos,
+                    total - respondidos, correctas, respondidos - correctas, Porcentajes.de(correctas, total));
         });
     }
 }

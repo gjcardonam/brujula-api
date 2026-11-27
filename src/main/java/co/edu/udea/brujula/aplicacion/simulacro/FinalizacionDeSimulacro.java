@@ -35,6 +35,6 @@ public class FinalizacionDeSimulacro implements FinalizarSimulacro {
                 .map(encontrado -> cierre.cerrar(encontrado, reloj.ahora()))
                 .orElseThrow(() -> new NoEncontrado("El simulacro no existe."));
         return CalculadoraDeDesempeno.resultadoDe(simulacro, intentos.delSimulacro(simulacro.id()),
-                simulacros.recomendacionesDe(simulacro.id()));
+                simulacros.preguntasDe(simulacro.id()), simulacros.recomendacionesDe(simulacro.id()));
     }
 }

@@ -29,6 +29,32 @@ public interface SimulacroJpa extends JpaRepository<SimulacroEntidad, Long> {
     Page<SimulacroEntidad> findByIdUsuarioAndEstadoOrderByInicioDescIdDesc(Long idUsuario, String estado,
                                                                           Pageable pageable);
 
+    @Modifying
+    @Query(value = "delete from intentos where id_simulacro = :idSimulacro", nativeQuery = true)
+    void borrarIntentos(@Param("idSimulacro") Long idSimulacro);
+
+    @Modifying
+    @Query(value = "delete from preguntas_simulacro where id_simulacro = :idSimulacro", nativeQuery = true)
+    void borrarPreguntas(@Param("idSimulacro") Long idSimulacro);
+
+    @Modifying
+    @Query(value = "delete from recomendaciones_estudio where id_simulacro = :idSimulacro", nativeQuery = true)
+    void borrarRecomendaciones(@Param("idSimulacro") Long idSimulacro);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "delete from simulacros where id_simulacro = :idSimulacro", nativeQuery = true)
+    void borrarSimulacro(@Param("idSimulacro") Long idSimulacro);
+
+    @Modifying
+    @Query(value = "insert into preguntas_simulacro (id_simulacro, posicion, id_ejercicio) "
+            + "values (:idSimulacro, :posicion, :idEjercicio)", nativeQuery = true)
+    void agregarPregunta(@Param("idSimulacro") Long idSimulacro, @Param("posicion") int posicion,
+                         @Param("idEjercicio") Long idEjercicio);
+
+    @Query(value = "select id_ejercicio from preguntas_simulacro where id_simulacro = :idSimulacro "
+            + "order by posicion", nativeQuery = true)
+    List<Long> preguntasDe(@Param("idSimulacro") Long idSimulacro);
+
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update SimulacroEntidad s set s.estado = 'Finalizado', s.fin = :fin, "
             + "s.tiempoUtilizadoSeg = :tiempoUtilizadoSeg where s.id = :id and s.estado = 'En curso'")

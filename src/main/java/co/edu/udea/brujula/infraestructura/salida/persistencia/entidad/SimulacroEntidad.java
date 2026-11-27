@@ -40,6 +40,9 @@ public class SimulacroEntidad {
     @Column(name = "tiempo_utilizado_seg")
     private Integer tiempoUtilizadoSeg;
 
+    @Column(name = "total_preguntas")
+    private Short totalPreguntas;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Long getIdUsuario() { return idUsuario; }
@@ -54,4 +57,6 @@ public class SimulacroEntidad {
     public void setEstado(String estado) { this.estado = estado; }
     public Integer getTiempoUtilizadoSeg() { return tiempoUtilizadoSeg; }
     public void setTiempoUtilizadoSeg(Integer tiempoUtilizadoSeg) { this.tiempoUtilizadoSeg = tiempoUtilizadoSeg; }
+    public Short getTotalPreguntas() { return totalPreguntas; }
+    public void setTotalPreguntas(Short totalPreguntas) { this.totalPreguntas = totalPreguntas; }
 }

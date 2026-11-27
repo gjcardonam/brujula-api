@@ -107,16 +107,11 @@ public class RegistroDeIntento implements RegistrarIntento {
     }
 
     private void exigirQueQuedenIntentos(Long idEstudiante, Ejercicio ejercicio, Instant ahora) {
-        LimiteDeReintentos.Disponibilidad disponibilidad = LimiteDeReintentos.evaluar(
-                intentos.practicaDe(idEstudiante, ejercicio.id()),
-                parametros.entero(ParametrosDelSistema.MAX_INTENTOS_PRACTICA, 2),
-                parametros.entero(ParametrosDelSistema.HORAS_ESPERA_REINTENTO, 24));
-        if (disponibilidad.restantes() == 0) {
-            throw new Conflicto("SIN_INTENTOS", "Ya usaste todos los intentos de este ejercicio.");
-        }
-        if (!disponibilidad.permiteResponder(ahora)) {
-            throw new Conflicto("REINTENTO_EN_ESPERA", "Podrás volver a intentar este ejercicio más adelante.",
-                    Map.of("disponibleDesde", disponibilidad.disponibleDesde().toString()));
+        Instant enDescansoHasta = LimiteDeReintentos.enDescansoHasta(intentos.practicaDe(idEstudiante, ejercicio.id()),
+                LimiteDeReintentos.Descanso.segun(parametros), ahora);
+        if (enDescansoHasta != null) {
+            throw new Conflicto("REINTENTO_EN_ESPERA", "Podrás volver a este ejercicio más adelante.",
+                    Map.of("disponibleDesde", enDescansoHasta.toString()));
         }
     }
 

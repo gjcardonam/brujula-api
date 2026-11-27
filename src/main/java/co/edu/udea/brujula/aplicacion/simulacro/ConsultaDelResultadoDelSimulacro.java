@@ -42,6 +42,6 @@ public class ConsultaDelResultadoDelSimulacro implements ConsultarResultadoDelSi
                     Map.of("idSimulacro", simulacro.id()));
         }
         return CalculadoraDeDesempeno.resultadoDe(simulacro, intentos.delSimulacro(simulacro.id()),
-                simulacros.recomendacionesDe(simulacro.id()));
+                simulacros.preguntasDe(simulacro.id()), simulacros.recomendacionesDe(simulacro.id()));
     }
 }

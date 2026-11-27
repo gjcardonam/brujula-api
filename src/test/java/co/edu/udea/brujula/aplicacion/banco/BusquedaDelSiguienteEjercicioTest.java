@@ -27,7 +27,7 @@ class BusquedaDelSiguienteEjercicioTest {
         ejercicios.agregar(Datos.ejercicioActivo(1L));
         ejercicios.agregar(Datos.ejercicioActivo(2L));
 
-        BuscarSiguienteEjercicio.Siguiente siguiente = busqueda.buscar(7L, 1L, null);
+        BuscarSiguienteEjercicio.Siguiente siguiente = busqueda.buscar(7L, 1L, null, null);
 
         assertTrue(siguiente.hayMas());
         assertEquals(2L, siguiente.idEjercicio());
@@ -39,7 +39,7 @@ class BusquedaDelSiguienteEjercicioTest {
         ejercicios.agregar(new Ejercicio(2L, 2, "Otro enunciado", null, Datos.BASICO, Datos.GEOMETRIA,
                 Datos.INTERPRETACION, Ejercicio.ACTIVO, Datos.AHORA, 9L, "Carolina Gómez", List.of()));
 
-        BuscarSiguienteEjercicio.Siguiente siguiente = busqueda.buscar(7L, 1L, Datos.GEOMETRIA.id());
+        BuscarSiguienteEjercicio.Siguiente siguiente = busqueda.buscar(7L, 1L, Datos.GEOMETRIA.id(), null);
 
         assertEquals(2L, siguiente.idEjercicio());
     }
@@ -48,18 +48,18 @@ class BusquedaDelSiguienteEjercicioTest {
     void avisa_cuando_no_quedan_ejercicios_del_componente() {
         ejercicios.agregar(Datos.ejercicioActivo(1L));
 
-        BuscarSiguienteEjercicio.Siguiente siguiente = busqueda.buscar(7L, 1L, Datos.GEOMETRIA.id());
+        BuscarSiguienteEjercicio.Siguiente siguiente = busqueda.buscar(7L, 1L, Datos.GEOMETRIA.id(), null);
 
         assertFalse(siguiente.hayMas());
         assertNotNull(siguiente.mensaje());
-        assertTrue(siguiente.mensaje().contains("componente"));
+        assertTrue(siguiente.mensaje().contains("grupo"));
     }
 
     @Test
     void avisa_cuando_no_quedan_ejercicios_en_todo_el_banco() {
         ejercicios.agregar(Datos.ejercicioActivo(1L));
 
-        BuscarSiguienteEjercicio.Siguiente siguiente = busqueda.buscar(7L, 1L, null);
+        BuscarSiguienteEjercicio.Siguiente siguiente = busqueda.buscar(7L, 1L, null, null);
 
         assertFalse(siguiente.hayMas());
         assertNotNull(siguiente.mensaje());

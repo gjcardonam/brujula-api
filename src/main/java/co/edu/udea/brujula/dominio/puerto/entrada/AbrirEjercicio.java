@@ -6,7 +6,7 @@ import java.time.Instant;
 
 public interface AbrirEjercicio {
 
-    record ParaPracticar(Ejercicio ejercicio, long intentosPrevios, int intentosRestantes, Instant disponibleDesde) {
+    record ParaPracticar(Ejercicio ejercicio, long intentosPrevios, boolean ultimoCorrecto, Instant disponibleDesde) {
     }
 
     ParaPracticar abrir(Long idEstudiante, Long idEjercicio);

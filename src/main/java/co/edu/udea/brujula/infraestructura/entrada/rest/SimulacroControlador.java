@@ -5,6 +5,7 @@ import co.edu.udea.brujula.dominio.modelo.consulta.ResumenDeSimulacro;
 import co.edu.udea.brujula.dominio.puerto.entrada.ConsultarEstadoDelSimulacro;
 import co.edu.udea.brujula.dominio.puerto.entrada.ConsultarResultadoDelSimulacro;
 import co.edu.udea.brujula.dominio.puerto.entrada.ConsultarSimulacroEnCurso;
+import co.edu.udea.brujula.dominio.puerto.entrada.DescartarSimulacro;
 import co.edu.udea.brujula.dominio.puerto.entrada.FinalizarSimulacro;
 import co.edu.udea.brujula.dominio.puerto.entrada.IniciarSimulacro;
 import co.edu.udea.brujula.dominio.puerto.entrada.ListarSimulacros;
@@ -19,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,19 +41,21 @@ public class SimulacroControlador {
     private final ConsultarEstadoDelSimulacro estado;
     private final PresentarSiguienteEjercicio siguiente;
     private final FinalizarSimulacro finalizacion;
+    private final DescartarSimulacro descarte;
     private final ConsultarResultadoDelSimulacro resultado;
     private final AlmacenDeImagenes imagenes;
 
     public SimulacroControlador(IniciarSimulacro inicio, ConsultarSimulacroEnCurso enCurso, ListarSimulacros listado,
                                 ConsultarEstadoDelSimulacro estado, PresentarSiguienteEjercicio siguiente,
-                                FinalizarSimulacro finalizacion, ConsultarResultadoDelSimulacro resultado,
-                                AlmacenDeImagenes imagenes) {
+                                FinalizarSimulacro finalizacion, DescartarSimulacro descarte,
+                                ConsultarResultadoDelSimulacro resultado, AlmacenDeImagenes imagenes) {
         this.inicio = inicio;
         this.enCurso = enCurso;
         this.listado = listado;
         this.estado = estado;
         this.siguiente = siguiente;
         this.finalizacion = finalizacion;
+        this.descarte = descarte;
         this.resultado = resultado;
         this.imagenes = imagenes;
     }
@@ -92,6 +96,12 @@ public class SimulacroControlador {
     public ResultadoSimulacroDto finalizar(@AuthenticationPrincipal ValidarSesion.Autenticado usuario,
                                            @PathVariable Long id) {
         return ResultadoSimulacroDto.de(finalizacion.finalizar(usuario.id(), id), imagenes);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void descartar(@AuthenticationPrincipal ValidarSesion.Autenticado usuario, @PathVariable Long id) {
+        descarte.descartar(usuario.id(), id);
     }
 
     @GetMapping("/{id}/resultado")

@@ -12,8 +12,9 @@ public interface ParametrosDelSistema {
     String MAX_SOLICITUDES_RECUPERACION_HORA = "max_solicitudes_recuperacion_hora";
     String TAMANO_PAGINA_BANCO = "tamano_pagina_banco";
     String UMBRAL_RECOMENDACION_PCT = "umbral_recomendacion_pct";
-    String MAX_INTENTOS_PRACTICA = "max_intentos_practica";
     String HORAS_ESPERA_REINTENTO = "horas_espera_reintento";
+    String HORAS_ESPERA_TRAS_ACIERTO = "horas_espera_tras_acierto";
+    String MINUTOS_POR_PREGUNTA_SIMULACRO = "minutos_por_pregunta_simulacro";
 
     int entero(String clave, int valorPorDefecto);
 }
