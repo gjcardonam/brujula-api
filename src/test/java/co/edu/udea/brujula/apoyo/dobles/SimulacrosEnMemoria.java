@@ -76,6 +76,13 @@ public class SimulacrosEnMemoria implements SimulacroRepositorio {
     }
 
     @Override
+    public void descartar(Long idSimulacro) {
+        porId.remove(idSimulacro);
+        preguntas.remove(idSimulacro);
+        recomendaciones.remove(idSimulacro);
+    }
+
+    @Override
     public void guardarPreguntas(Long idSimulacro, List<Ejercicio> nuevas) {
         preguntas.put(idSimulacro, List.copyOf(nuevas));
     }

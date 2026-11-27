@@ -30,6 +30,22 @@ public interface SimulacroJpa extends JpaRepository<SimulacroEntidad, Long> {
                                                                           Pageable pageable);
 
     @Modifying
+    @Query(value = "delete from intentos where id_simulacro = :idSimulacro", nativeQuery = true)
+    void borrarIntentos(@Param("idSimulacro") Long idSimulacro);
+
+    @Modifying
+    @Query(value = "delete from preguntas_simulacro where id_simulacro = :idSimulacro", nativeQuery = true)
+    void borrarPreguntas(@Param("idSimulacro") Long idSimulacro);
+
+    @Modifying
+    @Query(value = "delete from recomendaciones_estudio where id_simulacro = :idSimulacro", nativeQuery = true)
+    void borrarRecomendaciones(@Param("idSimulacro") Long idSimulacro);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "delete from simulacros where id_simulacro = :idSimulacro", nativeQuery = true)
+    void borrarSimulacro(@Param("idSimulacro") Long idSimulacro);
+
+    @Modifying
     @Query(value = "insert into preguntas_simulacro (id_simulacro, posicion, id_ejercicio) "
             + "values (:idSimulacro, :posicion, :idEjercicio)", nativeQuery = true)
     void agregarPregunta(@Param("idSimulacro") Long idSimulacro, @Param("posicion") int posicion,

@@ -24,6 +24,8 @@ public interface SimulacroRepositorio {
 
     Pagina<Simulacro> finalizadosDe(Long idEstudiante, int pagina, int tamano);
 
+    void descartar(Long idSimulacro);
+
     void guardarPreguntas(Long idSimulacro, List<Ejercicio> preguntas);
 
     List<Ejercicio> preguntasDe(Long idSimulacro);

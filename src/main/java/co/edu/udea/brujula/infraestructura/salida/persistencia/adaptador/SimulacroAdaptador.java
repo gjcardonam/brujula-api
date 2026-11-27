@@ -100,6 +100,14 @@ public class SimulacroAdaptador implements SimulacroRepositorio {
     }
 
     @Override
+    public void descartar(Long idSimulacro) {
+        simulacros.borrarIntentos(idSimulacro);
+        simulacros.borrarPreguntas(idSimulacro);
+        simulacros.borrarRecomendaciones(idSimulacro);
+        simulacros.borrarSimulacro(idSimulacro);
+    }
+
+    @Override
     public void guardarPreguntas(Long idSimulacro, List<Ejercicio> preguntas) {
         for (int i = 0; i < preguntas.size(); i++) {
             simulacros.agregarPregunta(idSimulacro, i + 1, preguntas.get(i).id());
