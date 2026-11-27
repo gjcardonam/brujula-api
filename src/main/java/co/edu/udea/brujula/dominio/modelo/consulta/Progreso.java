@@ -8,7 +8,12 @@ public record Progreso(List<Celda> mapa, Actividad actividad, Confianza confianz
                        List<PuntoDeSimulacro> simulacros, List<Logro> logros) {
 
     public record Celda(Long idComponente, String componente, Long idCompetencia, String competencia,
-                        long intentos, long correctas, BigDecimal porcentaje) {
+                        long intentos, long correctas, BigDecimal porcentaje, String nivel) {
+
+        public static final String EXPLORANDO = "EXPLORANDO";
+        public static final String POR_REFORZAR = "POR_REFORZAR";
+        public static final String EN_CAMINO = "EN_CAMINO";
+        public static final String DOMINADA = "DOMINADA";
     }
 
     public record Actividad(int rachaActual, int mejorRacha, long ejerciciosEstaSemana, long diasEstaSemana) {

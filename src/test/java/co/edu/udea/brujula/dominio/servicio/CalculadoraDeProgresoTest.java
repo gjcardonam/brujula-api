@@ -82,4 +82,30 @@ class CalculadoraDeProgresoTest {
         assertEquals(20, logro(progreso, "componente-1").meta());
         assertEquals(1, progreso.mapa().size());
     }
+
+    @Test
+    void cada_casilla_del_mapa_tiene_su_nivel_con_la_regla_de_dominio() {
+        List<Intento> dos = List.of(intento(1, true, 3, LUNES), intento(2, true, 3, LUNES.plus(Duration.ofMinutes(1))));
+        assertEquals(Progreso.Celda.EXPLORANDO,
+                CalculadoraDeProgreso.calcular(dos, List.of(), COMPONENTES, LUNES).mapa().get(0).nivel());
+
+        List<Intento> fallaAlInicio = new ArrayList<>();
+        fallaAlInicio.add(intento(1, false, 3, LUNES));
+        fallaAlInicio.add(intento(2, false, 3, LUNES.plus(Duration.ofMinutes(1))));
+        for (int i = 0; i < 4; i++) {
+            fallaAlInicio.add(intento(3 + i, true, 3, LUNES.plus(Duration.ofMinutes(2 + i))));
+        }
+        assertEquals(Progreso.Celda.DOMINADA,
+                CalculadoraDeProgreso.calcular(fallaAlInicio, List.of(), COMPONENTES, LUNES).mapa().get(0).nivel());
+
+        List<Intento> pocos = List.of(intento(1, true, 3, LUNES), intento(2, false, 3, LUNES.plus(Duration.ofMinutes(1))),
+                intento(3, false, 3, LUNES.plus(Duration.ofMinutes(2))));
+        assertEquals(Progreso.Celda.POR_REFORZAR,
+                CalculadoraDeProgreso.calcular(pocos, List.of(), COMPONENTES, LUNES).mapa().get(0).nivel());
+
+        List<Intento> mitad = List.of(intento(1, true, 3, LUNES), intento(2, false, 3, LUNES.plus(Duration.ofMinutes(1))),
+                intento(3, true, 3, LUNES.plus(Duration.ofMinutes(2))), intento(4, false, 3, LUNES.plus(Duration.ofMinutes(3))));
+        assertEquals(Progreso.Celda.EN_CAMINO,
+                CalculadoraDeProgreso.calcular(mitad, List.of(), COMPONENTES, LUNES).mapa().get(0).nivel());
+    }
 }

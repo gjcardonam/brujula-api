@@ -29,6 +29,10 @@ public final class CalculadoraDeProgreso {
     private static final int CONFIANZA_DUDOSA = 2;
     private static final int CONFIANZA_MAXIMA = 5;
     private static final int ACIERTOS_POR_COMPONENTE = 20;
+    private static final int VENTANA_DE_DOMINIO = 5;
+    private static final int MINIMO_PARA_DOMINAR = 3;
+    private static final int UMBRAL_DE_DOMINIO = 70;
+    private static final int UMBRAL_POR_REFORZAR = 40;
 
     private CalculadoraDeProgreso() {
     }
@@ -52,8 +56,21 @@ public final class CalculadoraDeProgreso {
             long correctas = grupo.stream().filter(Intento::correcto).count();
             return new Progreso.Celda(muestra.ejercicio().componente().id(), muestra.ejercicio().componente().nombre(),
                     muestra.ejercicio().competencia().id(), muestra.ejercicio().competencia().nombre(),
-                    grupo.size(), correctas, Porcentajes.de(correctas, grupo.size()));
+                    grupo.size(), correctas, Porcentajes.de(correctas, grupo.size()), nivelDe(grupo));
         }).toList();
+    }
+
+    private static String nivelDe(List<Intento> enOrden) {
+        if (enOrden.size() < MINIMO_PARA_DOMINAR) return Progreso.Celda.EXPLORANDO;
+        List<Boolean> recientes = enOrden.subList(Math.max(0, enOrden.size() - VENTANA_DE_DOMINIO), enOrden.size())
+                .stream().map(Intento::correcto).toList().reversed();
+        if (ClasificadorDeError.dominaElArea(recientes,
+                new ClasificadorDeError.Ventana(VENTANA_DE_DOMINIO, MINIMO_PARA_DOMINAR, UMBRAL_DE_DOMINIO))) {
+            return Progreso.Celda.DOMINADA;
+        }
+        long aciertos = recientes.stream().filter(Boolean::booleanValue).count();
+        return aciertos * 100 < (long) UMBRAL_POR_REFORZAR * recientes.size()
+                ? Progreso.Celda.POR_REFORZAR : Progreso.Celda.EN_CAMINO;
     }
 
     private static Progreso.Actividad actividad(List<Intento> intentos, Instant ahora) {
