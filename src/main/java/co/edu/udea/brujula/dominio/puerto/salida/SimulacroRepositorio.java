@@ -1,5 +1,6 @@
 package co.edu.udea.brujula.dominio.puerto.salida;
 
+import co.edu.udea.brujula.dominio.modelo.Ejercicio;
 import co.edu.udea.brujula.dominio.modelo.Pagina;
 import co.edu.udea.brujula.dominio.modelo.Recomendacion;
 import co.edu.udea.brujula.dominio.modelo.Simulacro;
@@ -22,6 +23,10 @@ public interface SimulacroRepositorio {
     List<Simulacro> finalizadosDe(Long idEstudiante);
 
     Pagina<Simulacro> finalizadosDe(Long idEstudiante, int pagina, int tamano);
+
+    void guardarPreguntas(Long idSimulacro, List<Ejercicio> preguntas);
+
+    List<Ejercicio> preguntasDe(Long idSimulacro);
 
     void guardarRecomendaciones(Long idSimulacro, List<Recomendacion> recomendaciones);
 

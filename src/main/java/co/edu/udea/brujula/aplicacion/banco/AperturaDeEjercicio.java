@@ -7,6 +7,7 @@ import co.edu.udea.brujula.dominio.puerto.entrada.AbrirEjercicio;
 import co.edu.udea.brujula.dominio.puerto.salida.EjercicioRepositorio;
 import co.edu.udea.brujula.dominio.puerto.salida.IntentoRepositorio;
 import co.edu.udea.brujula.dominio.puerto.salida.ParametrosDelSistema;
+import co.edu.udea.brujula.dominio.puerto.salida.Reloj;
 import co.edu.udea.brujula.dominio.servicio.LimiteDeReintentos;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,12 +18,14 @@ public class AperturaDeEjercicio implements AbrirEjercicio {
     private final EjercicioRepositorio ejercicios;
     private final IntentoRepositorio intentos;
     private final ParametrosDelSistema parametros;
+    private final Reloj reloj;
 
     public AperturaDeEjercicio(EjercicioRepositorio ejercicios, IntentoRepositorio intentos,
-                               ParametrosDelSistema parametros) {
+                               ParametrosDelSistema parametros, Reloj reloj) {
         this.ejercicios = ejercicios;
         this.intentos = intentos;
         this.parametros = parametros;
+        this.reloj = reloj;
     }
 
     @Override
@@ -33,11 +36,10 @@ public class AperturaDeEjercicio implements AbrirEjercicio {
         if (!ejercicio.estaActivo()) {
             throw new RecursoNoDisponible("Este ejercicio ya no está disponible.");
         }
-        LimiteDeReintentos.Disponibilidad disponibilidad = LimiteDeReintentos.evaluar(
-                intentos.practicaDe(idEstudiante, idEjercicio),
-                parametros.entero(ParametrosDelSistema.MAX_INTENTOS_PRACTICA, 2),
-                parametros.entero(ParametrosDelSistema.HORAS_ESPERA_REINTENTO, 24));
+        LimiteDeReintentos.Practica practica = intentos.practicaDe(idEstudiante, idEjercicio);
         return new ParaPracticar(ejercicio, intentos.cantidadDeIntentos(idEstudiante, idEjercicio),
-                disponibilidad.restantes(), disponibilidad.disponibleDesde());
+                practica.ultimo() != null && practica.ultimoCorrecto(),
+                LimiteDeReintentos.enDescansoHasta(practica, LimiteDeReintentos.Descanso.segun(parametros),
+                        reloj.ahora()));
     }
 }

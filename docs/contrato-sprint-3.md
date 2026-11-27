@@ -205,9 +205,8 @@ tiempo. Si el tiempo ya pasó, primero lo finaliza. `404` si no es suyo.
   menos del 60 % de aciertos, de menor a mayor porcentaje y, a igual porcentaje, en orden
   alfabético. El umbral vive en `parametros_sistema.umbral_recomendacion_pct`.
 - `mensajeRecomendacion`: `null` si hay recomendaciones;
-  `"Tienes un buen desempeño general. Sigue practicando para mantenerlo."` si todas las áreas
-  quedaron en 60 % o más; `"No hay resultados suficientes: el simulacro finalizó sin respuestas
-  registradas."` si no respondió ninguno.
+  `"Te fue bien en todas las áreas. Sigue practicando para no perder el ritmo."` si todas las áreas
+  quedaron en 60 % o más; `"Terminaste el simulacro sin responder ninguna pregunta."` si no respondió ninguno.
 - `detalle` va en el orden en que respondió; `retroalimentacion` es la de la opción que eligió.
 
 ### `GET /api/simulacros/mios?pagina=0`

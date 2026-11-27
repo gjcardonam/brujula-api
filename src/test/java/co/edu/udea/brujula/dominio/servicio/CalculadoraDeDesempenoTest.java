@@ -51,7 +51,7 @@ class CalculadoraDeDesempenoTest {
         simulacro.asignarId(1L);
         simulacro.finalizar(Datos.AHORA.plus(Duration.ofMinutes(12)));
 
-        ResultadoDeSimulacro resultado = CalculadoraDeDesempeno.resultadoDe(simulacro, intentos, List.of());
+        ResultadoDeSimulacro resultado = CalculadoraDeDesempeno.resultadoDe(simulacro, intentos, List.of(), List.of());
 
         assertEquals(30, resultado.duracionMinutos());
         assertEquals(720, resultado.tiempoUtilizadoSeg());

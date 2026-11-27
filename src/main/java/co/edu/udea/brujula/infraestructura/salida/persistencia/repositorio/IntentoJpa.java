@@ -24,9 +24,18 @@ public interface IntentoJpa extends JpaRepository<IntentoEntidad, Long> {
 
     long countByEjercicio_Id(Long idEjercicio);
 
-    @Query("select count(i), max(i.respondidoEn) from IntentoEntidad i where i.idUsuario = :idUsuario "
-            + "and i.ejercicio.id = :idEjercicio and i.idSimulacro is null")
-    List<Object[]> practicaDe(@Param("idUsuario") Long idUsuario, @Param("idEjercicio") Long idEjercicio);
+    @Query(value = """
+            select u.id_ejercicio, u.total, u.respondido_en, u.es_correcto from (
+                select i.id_ejercicio, i.respondido_en, i.es_correcto,
+                       count(*) over (partition by i.id_ejercicio) as total,
+                       row_number() over (partition by i.id_ejercicio
+                                          order by i.respondido_en desc, i.id_intento desc) as n
+                from intentos i
+                where i.id_usuario = :idUsuario and i.id_simulacro is null
+                  and (cast(:idEjercicio as bigint) is null or i.id_ejercicio = cast(:idEjercicio as bigint))) u
+            where u.n = 1
+            """, nativeQuery = true)
+    List<Object[]> practicas(@Param("idUsuario") Long idUsuario, @Param("idEjercicio") Long idEjercicio);
 
     long countByEjercicio_IdAndCorrectoTrue(Long idEjercicio);
 
@@ -44,7 +53,7 @@ public interface IntentoJpa extends JpaRepository<IntentoEntidad, Long> {
                                     @Param("idCompetencia") Long idCompetencia, Pageable pageable);
 
     @EntityGraph(attributePaths = {"ejercicio", "componente", "competencia", "nivel"})
-    Page<IntentoEntidad> findByIdUsuarioOrderByRespondidoEnDescIdDesc(Long idUsuario, Pageable pageable);
+    Page<IntentoEntidad> findByIdUsuarioAndIdSimulacroIsNullOrderByRespondidoEnDescIdDesc(Long idUsuario, Pageable pageable);
 
     @EntityGraph(attributePaths = {"ejercicio", "componente", "competencia", "nivel",
             "ejercicio.opciones", "opcionSeleccionada", "tipoError"})

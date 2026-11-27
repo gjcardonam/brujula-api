@@ -1,5 +1,6 @@
 package co.edu.udea.brujula.apoyo.dobles;
 
+import co.edu.udea.brujula.dominio.modelo.Ejercicio;
 import co.edu.udea.brujula.dominio.modelo.Pagina;
 import co.edu.udea.brujula.dominio.modelo.Recomendacion;
 import co.edu.udea.brujula.dominio.modelo.Simulacro;
@@ -16,6 +17,7 @@ public class SimulacrosEnMemoria implements SimulacroRepositorio {
 
     private final Map<Long, Simulacro> porId = new LinkedHashMap<>();
     private final Map<Long, List<Recomendacion>> recomendaciones = new LinkedHashMap<>();
+    private final Map<Long, List<Ejercicio>> preguntas = new LinkedHashMap<>();
     private long siguienteId = 1;
 
     public Simulacro guardado(Long id) {
@@ -74,6 +76,16 @@ public class SimulacrosEnMemoria implements SimulacroRepositorio {
     }
 
     @Override
+    public void guardarPreguntas(Long idSimulacro, List<Ejercicio> nuevas) {
+        preguntas.put(idSimulacro, List.copyOf(nuevas));
+    }
+
+    @Override
+    public List<Ejercicio> preguntasDe(Long idSimulacro) {
+        return preguntas.getOrDefault(idSimulacro, List.of());
+    }
+
+    @Override
     public void guardarRecomendaciones(Long idSimulacro, List<Recomendacion> nuevas) {
         recomendaciones.computeIfAbsent(idSimulacro, id -> new ArrayList<>()).addAll(nuevas);
     }
@@ -93,6 +105,6 @@ public class SimulacrosEnMemoria implements SimulacroRepositorio {
     private static Simulacro copia(Simulacro simulacro) {
         if (simulacro == null) return null;
         return new Simulacro(simulacro.id(), simulacro.idEstudiante(), simulacro.duracion(), simulacro.inicio(),
-                simulacro.fin(), simulacro.estado(), simulacro.tiempoUtilizadoSeg());
+                simulacro.fin(), simulacro.estado(), simulacro.tiempoUtilizadoSeg(), simulacro.totalPreguntas());
     }
 }

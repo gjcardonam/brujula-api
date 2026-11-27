@@ -16,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class PresentacionDelSiguienteEjercicio implements PresentarSiguienteEjercicio {
@@ -49,12 +51,23 @@ public class PresentacionDelSiguienteEjercicio implements PresentarSiguienteEjer
             Simulacro cerrado = cierre.cerrar(simulacro, ahora);
             return SiguienteDelSimulacro.finalizado(SiguienteDelSimulacro.POR_TIEMPO, estadoDe(cerrado, ahora));
         }
-        Optional<Ejercicio> siguiente = ejercicios.siguienteParaSimulacro(simulacro.id()).flatMap(ejercicios::porId);
+        Optional<Ejercicio> siguiente = simulacro.tienePreguntasFijas()
+                ? siguienteFijo(simulacro)
+                : ejercicios.siguienteParaSimulacro(simulacro.id()).flatMap(ejercicios::porId);
         if (siguiente.isEmpty()) {
             Simulacro cerrado = cierre.cerrar(simulacro, ahora);
             return SiguienteDelSimulacro.finalizado(SiguienteDelSimulacro.SIN_EJERCICIOS, estadoDe(cerrado, ahora));
         }
         return SiguienteDelSimulacro.con(siguiente.get(), estadoDe(simulacro, ahora));
+    }
+
+    private Optional<Ejercicio> siguienteFijo(Simulacro simulacro) {
+        Set<Long> respondidos = intentos.delSimulacro(simulacro.id()).stream()
+                .map(intento -> intento.ejercicio().id())
+                .collect(Collectors.toSet());
+        return simulacros.preguntasDe(simulacro.id()).stream()
+                .filter(pregunta -> !respondidos.contains(pregunta.id()))
+                .findFirst();
     }
 
     private EstadoDelSimulacro estadoDe(Simulacro simulacro, Instant ahora) {

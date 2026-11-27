@@ -1,6 +1,9 @@
 package co.edu.udea.brujula.aplicacion.banco;
 
 import co.edu.udea.brujula.apoyo.Datos;
+import co.edu.udea.brujula.dominio.puerto.entrada.ListarEjercicios;
+import co.edu.udea.brujula.apoyo.dobles.RelojFijo;
+import co.edu.udea.brujula.apoyo.dobles.IntentosEnMemoria;
 import co.edu.udea.brujula.apoyo.dobles.EjerciciosEnMemoria;
 import co.edu.udea.brujula.apoyo.dobles.ParametrosEnMemoria;
 import co.edu.udea.brujula.dominio.modelo.Ejercicio;
@@ -21,14 +24,15 @@ class ListadoDeEjerciciosTest {
     private final EjerciciosEnMemoria ejercicios = new EjerciciosEnMemoria();
     private final ParametrosEnMemoria parametros = new ParametrosEnMemoria()
             .con(ParametrosDelSistema.TAMANO_PAGINA_BANCO, 20);
-    private final ListadoDeEjercicios listado = new ListadoDeEjercicios(ejercicios, parametros);
+    private final ListadoDeEjercicios listado = new ListadoDeEjercicios(ejercicios,
+            new IntentosEnMemoria(), parametros, new RelojFijo());
 
     @Test
     void el_estudiante_solo_ve_los_ejercicios_activos() {
         ejercicios.agregar(Datos.ejercicioActivo(1L));
         ejercicios.agregar(Datos.ejercicioDesactivado(2L));
 
-        Pagina<TarjetaDeEjercicio> pagina = listado.listar(false, null, 0);
+        Pagina<TarjetaDeEjercicio> pagina = listado.listar(7L, false, new ListarEjercicios.Filtro(null, null, 0));
 
         assertEquals(1, pagina.totalElementos());
         assertEquals(Ejercicio.ACTIVO, pagina.contenido().get(0).estado());
@@ -39,7 +43,7 @@ class ListadoDeEjerciciosTest {
         ejercicios.agregar(Datos.ejercicioActivo(1L));
         ejercicios.agregar(Datos.ejercicioDesactivado(2L));
 
-        Pagina<TarjetaDeEjercicio> pagina = listado.listar(true, null, 0);
+        Pagina<TarjetaDeEjercicio> pagina = listado.listar(7L, true, new ListarEjercicios.Filtro(null, null, 0));
 
         assertEquals(2, pagina.totalElementos());
         assertEquals(List.of("Activo", "Desactivado"),
@@ -50,7 +54,7 @@ class ListadoDeEjerciciosTest {
     void la_tarjeta_lleva_numero_componente_competencia_y_nivel() {
         ejercicios.agregar(Datos.ejercicioActivo(1L));
 
-        TarjetaDeEjercicio tarjeta = listado.listar(false, null, 0).contenido().get(0);
+        TarjetaDeEjercicio tarjeta = listado.listar(7L, false, new ListarEjercicios.Filtro(null, null, 0)).contenido().get(0);
 
         assertEquals(1, tarjeta.numero());
         assertEquals(Datos.ALGEBRA.nombre(), tarjeta.componente());
@@ -64,8 +68,8 @@ class ListadoDeEjerciciosTest {
             ejercicios.agregar(Datos.ejercicioActivo(id));
         }
 
-        Pagina<TarjetaDeEjercicio> primera = listado.listar(false, null, 0);
-        Pagina<TarjetaDeEjercicio> segunda = listado.listar(false, null, 1);
+        Pagina<TarjetaDeEjercicio> primera = listado.listar(7L, false, new ListarEjercicios.Filtro(null, null, 0));
+        Pagina<TarjetaDeEjercicio> segunda = listado.listar(7L, false, new ListarEjercicios.Filtro(null, null, 1));
 
         assertEquals(20, primera.contenido().size());
         assertEquals(5, segunda.contenido().size());
@@ -79,7 +83,7 @@ class ListadoDeEjerciciosTest {
         ejercicios.agregar(new Ejercicio(2L, 2, "Otro enunciado", null, Datos.BASICO, Datos.GEOMETRIA,
                 Datos.INTERPRETACION, Ejercicio.ACTIVO, Datos.AHORA, 9L, "Carolina Gómez", List.of()));
 
-        Pagina<TarjetaDeEjercicio> pagina = listado.listar(false, Datos.GEOMETRIA.id(), 0);
+        Pagina<TarjetaDeEjercicio> pagina = listado.listar(7L, false, new ListarEjercicios.Filtro(Datos.GEOMETRIA.id(), null, 0));
 
         assertEquals(1, pagina.totalElementos());
         assertEquals(Datos.GEOMETRIA.nombre(), pagina.contenido().get(0).componente());
@@ -87,7 +91,7 @@ class ListadoDeEjerciciosTest {
 
     @Test
     void devuelve_una_pagina_vacia_cuando_el_banco_no_tiene_ejercicios() {
-        Pagina<TarjetaDeEjercicio> pagina = listado.listar(false, null, 0);
+        Pagina<TarjetaDeEjercicio> pagina = listado.listar(7L, false, new ListarEjercicios.Filtro(null, null, 0));
 
         assertTrue(pagina.contenido().isEmpty());
         assertEquals(0, pagina.totalElementos());

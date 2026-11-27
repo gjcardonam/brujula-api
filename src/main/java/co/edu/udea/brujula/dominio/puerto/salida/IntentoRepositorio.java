@@ -8,6 +8,7 @@ import co.edu.udea.brujula.dominio.modelo.consulta.UsoDelEjercicio;
 import co.edu.udea.brujula.dominio.servicio.LimiteDeReintentos;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -21,6 +22,8 @@ public interface IntentoRepositorio {
     long cantidadDeIntentos(Long idEstudiante, Long idEjercicio);
 
     LimiteDeReintentos.Practica practicaDe(Long idEstudiante, Long idEjercicio);
+
+    Map<Long, LimiteDeReintentos.Practica> practicasDe(Long idEstudiante);
 
     UsoDelEjercicio usoDe(Long idEjercicio);
 

@@ -86,12 +86,25 @@ public class IntentosEnMemoria implements IntentoRepositorio {
     @Override
     public co.edu.udea.brujula.dominio.servicio.LimiteDeReintentos.Practica practicaDe(Long idEstudiante,
                                                                                       Long idEjercicio) {
-        List<Intento> practica = guardados.stream()
-                .filter(i -> i.idEstudiante().equals(idEstudiante) && i.ejercicio().id().equals(idEjercicio))
-                .filter(i -> i.idSimulacro() == null)
-                .toList();
-        return new co.edu.udea.brujula.dominio.servicio.LimiteDeReintentos.Practica(practica.size(),
-                practica.stream().map(Intento::respondidoEn).max(java.time.Instant::compareTo).orElse(null));
+        return practicasDe(idEstudiante).getOrDefault(idEjercicio,
+                co.edu.udea.brujula.dominio.servicio.LimiteDeReintentos.Practica.sinIntentos());
+    }
+
+    @Override
+    public java.util.Map<Long, co.edu.udea.brujula.dominio.servicio.LimiteDeReintentos.Practica> practicasDe(
+            Long idEstudiante) {
+        java.util.Map<Long, co.edu.udea.brujula.dominio.servicio.LimiteDeReintentos.Practica> practicas =
+                new java.util.HashMap<>();
+        guardados.stream()
+                .filter(i -> i.idEstudiante().equals(idEstudiante) && i.idSimulacro() == null)
+                .collect(java.util.stream.Collectors.groupingBy(i -> i.ejercicio().id()))
+                .forEach((id, lista) -> {
+                    Intento ultimo = lista.stream().max(java.util.Comparator.comparing(Intento::respondidoEn))
+                            .orElseThrow();
+                    practicas.put(id, new co.edu.udea.brujula.dominio.servicio.LimiteDeReintentos.Practica(
+                            lista.size(), ultimo.respondidoEn(), ultimo.correcto()));
+                });
+        return practicas;
     }
 
     @Override
@@ -110,7 +123,7 @@ public class IntentosEnMemoria implements IntentoRepositorio {
     @Override
     public co.edu.udea.brujula.dominio.modelo.Pagina<co.edu.udea.brujula.dominio.modelo.consulta.ResumenDeIntento> historialDe(Long idEstudiante, int pagina, int tamano) {
         java.util.List<co.edu.udea.brujula.dominio.modelo.consulta.ResumenDeIntento> filas = guardados.stream()
-                .filter(i -> i.idEstudiante().equals(idEstudiante))
+                .filter(i -> i.idEstudiante().equals(idEstudiante) && i.idSimulacro() == null)
                 .sorted((a, b) -> b.respondidoEn().compareTo(a.respondidoEn()))
                 .map(i -> new co.edu.udea.brujula.dominio.modelo.consulta.ResumenDeIntento(i.id(), i.ejercicio().id(),
                         i.ejercicio().numero(), i.ejercicio().componente().nombre(),

@@ -3,6 +3,7 @@ package co.edu.udea.brujula.dominio.servicio;
 import co.edu.udea.brujula.dominio.modelo.Intento;
 import co.edu.udea.brujula.dominio.modelo.Recomendacion;
 import co.edu.udea.brujula.dominio.modelo.consulta.DesempenoPorArea;
+import co.edu.udea.brujula.dominio.modelo.consulta.PreguntaCalificada;
 
 import java.math.BigDecimal;
 import java.text.Collator;
@@ -14,9 +15,8 @@ import java.util.Locale;
 public final class GeneradorDeRecomendaciones {
 
     public static final String BUEN_DESEMPENO =
-            "Tienes un buen desempeño general. Sigue practicando para mantenerlo.";
-    public static final String SIN_RESPUESTAS =
-            "No hay resultados suficientes: el simulacro finalizó sin respuestas registradas.";
+            "Te fue bien en todas las áreas. Sigue practicando para no perder el ritmo.";
+    public static final String SIN_RESPUESTAS = "Terminaste el simulacro sin responder ninguna pregunta.";
 
     private static final Collator ORDEN_ALFABETICO = Collator.getInstance(Locale.forLanguageTag("es"));
 
@@ -27,14 +27,18 @@ public final class GeneradorDeRecomendaciones {
     }
 
     public static List<Recomendacion> generar(List<Intento> intentosDelSimulacro, int umbralPct) {
-        if (intentosDelSimulacro.isEmpty()) return List.of();
+        return generarDe(CalculadoraDeDesempeno.calificar(intentosDelSimulacro, List.of()), umbralPct);
+    }
+
+    public static List<Recomendacion> generarDe(List<PreguntaCalificada> preguntas, int umbralPct) {
+        if (preguntas.isEmpty()) return List.of();
 
         BigDecimal umbral = BigDecimal.valueOf(umbralPct);
         List<AreaPorReforzar> areas = new ArrayList<>();
-        CalculadoraDeDesempeno.porComponente(intentosDelSimulacro).stream()
+        CalculadoraDeDesempeno.porComponenteDe(preguntas).stream()
                 .filter(d -> d.porcentaje().compareTo(umbral) < 0)
                 .forEach(d -> areas.add(new AreaPorReforzar(Recomendacion.COMPONENTE, d)));
-        CalculadoraDeDesempeno.porCompetencia(intentosDelSimulacro).stream()
+        CalculadoraDeDesempeno.porCompetenciaDe(preguntas).stream()
                 .filter(d -> d.porcentaje().compareTo(umbral) < 0)
                 .forEach(d -> areas.add(new AreaPorReforzar(Recomendacion.COMPETENCIA, d)));
         areas.sort(Comparator.comparing((AreaPorReforzar a) -> a.desempeno().porcentaje())

@@ -15,9 +15,16 @@ public class Simulacro {
     private Instant fin;
     private String estado;
     private Integer tiempoUtilizadoSeg;
+    private final Integer totalPreguntas;
 
     public Simulacro(Long id, Long idEstudiante, DuracionSimulacro duracion, Instant inicio, Instant fin,
                      String estado, Integer tiempoUtilizadoSeg) {
+        this(id, idEstudiante, duracion, inicio, fin, estado, tiempoUtilizadoSeg, null);
+    }
+
+    public Simulacro(Long id, Long idEstudiante, DuracionSimulacro duracion, Instant inicio, Instant fin,
+                     String estado, Integer tiempoUtilizadoSeg, Integer totalPreguntas) {
+        this.totalPreguntas = totalPreguntas;
         this.id = id;
         this.idEstudiante = idEstudiante;
         this.duracion = duracion;
@@ -28,7 +35,16 @@ public class Simulacro {
     }
 
     public static Simulacro iniciar(Long idEstudiante, DuracionSimulacro duracion, Instant ahora) {
-        return new Simulacro(null, idEstudiante, duracion, ahora, null, EN_CURSO, null);
+        return iniciar(idEstudiante, duracion, ahora, null);
+    }
+
+    public static Simulacro iniciar(Long idEstudiante, DuracionSimulacro duracion, Instant ahora,
+                                    Integer totalPreguntas) {
+        return new Simulacro(null, idEstudiante, duracion, ahora, null, EN_CURSO, null, totalPreguntas);
+    }
+
+    public boolean tienePreguntasFijas() {
+        return totalPreguntas != null;
     }
 
     public boolean enCurso() {
@@ -63,4 +79,5 @@ public class Simulacro {
     public Instant fin() { return fin; }
     public String estado() { return estado; }
     public Integer tiempoUtilizadoSeg() { return tiempoUtilizadoSeg; }
+    public Integer totalPreguntas() { return totalPreguntas; }
 }

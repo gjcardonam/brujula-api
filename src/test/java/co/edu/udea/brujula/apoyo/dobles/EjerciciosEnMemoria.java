@@ -4,6 +4,7 @@ import co.edu.udea.brujula.dominio.modelo.Ejercicio;
 import co.edu.udea.brujula.dominio.modelo.Pagina;
 import co.edu.udea.brujula.dominio.modelo.consulta.ComponentesDelBanco;
 import co.edu.udea.brujula.dominio.puerto.salida.EjercicioRepositorio;
+import co.edu.udea.brujula.dominio.servicio.LimiteDeReintentos;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -39,10 +40,12 @@ public class EjerciciosEnMemoria implements EjercicioRepositorio {
     }
 
     @Override
-    public Pagina<Ejercicio> buscar(Long idComponente, boolean soloActivos, int pagina, int tamano) {
+    public Pagina<Ejercicio> buscar(Long idComponente, Long idCompetencia, boolean soloActivos, int pagina,
+                                    int tamano) {
         List<Ejercicio> encontrados = porId.values().stream()
                 .filter(ejercicio -> !soloActivos || ejercicio.estaActivo())
                 .filter(ejercicio -> idComponente == null || ejercicio.componente().id().equals(idComponente))
+                .filter(ejercicio -> idCompetencia == null || ejercicio.competencia().id().equals(idCompetencia))
                 .toList();
         int desde = Math.min(pagina * tamano, encontrados.size());
         int hasta = Math.min(desde + tamano, encontrados.size());
@@ -79,14 +82,20 @@ public class EjerciciosEnMemoria implements EjercicioRepositorio {
     }
 
     @Override
-    public Optional<Long> siguienteParaPractica(Long idActual, Long idComponente, Long idEstudiante,
-                                                int maximoDeIntentos, int horasDeEspera) {
+    public Optional<Long> siguienteParaPractica(Long idActual, Long idComponente, Long idCompetencia,
+                                                Long idEstudiante, LimiteDeReintentos.Descanso descanso) {
         return porId.values().stream()
                 .filter(Ejercicio::estaActivo)
                 .filter(ejercicio -> !ejercicio.id().equals(idActual))
                 .filter(ejercicio -> idComponente == null || ejercicio.componente().id().equals(idComponente))
+                .filter(ejercicio -> idCompetencia == null || ejercicio.competencia().id().equals(idCompetencia))
                 .map(Ejercicio::id)
                 .findFirst();
+    }
+
+    @Override
+    public List<Ejercicio> activos() {
+        return porId.values().stream().filter(Ejercicio::estaActivo).toList();
     }
 
     @Override

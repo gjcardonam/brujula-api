@@ -76,14 +76,14 @@ public final class Respuestas {
     public record EjercicioEstudianteDto(Long id, Integer numero, String enunciado, String imagenEnunciado,
                                          Item componente, Item competencia, String nivel, String estado,
                                          List<OpcionEstudianteDto> opciones, long intentosPrevios,
-                                         Integer intentosRestantes, Instant disponibleDesde) {
+                                         Boolean ultimoCorrecto, Instant disponibleDesde) {
 
         public static EjercicioEstudianteDto de(Ejercicio ejercicio, long intentosPrevios,
                                                 AlmacenDeImagenes imagenes) {
             return de(ejercicio, intentosPrevios, null, null, imagenes);
         }
 
-        public static EjercicioEstudianteDto de(Ejercicio ejercicio, long intentosPrevios, Integer intentosRestantes,
+        public static EjercicioEstudianteDto de(Ejercicio ejercicio, long intentosPrevios, Boolean ultimoCorrecto,
                                                 Instant disponibleDesde, AlmacenDeImagenes imagenes) {
             List<OpcionEstudianteDto> opciones = ejercicio.opciones().stream()
                     .map(o -> new OpcionEstudianteDto(o.id(), o.letra(), o.texto(), imagenes.urlDe(o.imagen()),
@@ -94,7 +94,7 @@ public final class Respuestas {
                     new Item(ejercicio.componente().id(), ejercicio.componente().nombre()),
                     new Item(ejercicio.competencia().id(), ejercicio.competencia().nombre()),
                     ejercicio.nivel().nombre(), ejercicio.estado(), opciones, intentosPrevios,
-                    intentosRestantes, disponibleDesde);
+                    ultimoCorrecto, disponibleDesde);
         }
     }
 
@@ -148,16 +148,17 @@ public final class Respuestas {
     }
 
     public record ResultadoSimulacroDto(Long id, Instant fechaInicio, Instant fechaFin, int duracionMinutos,
-                                        Integer tiempoUtilizadoSeg, long respondidos, long correctas,
-                                        long incorrectas, BigDecimal porcentajeAciertos,
+                                        Integer tiempoUtilizadoSeg, long totalPreguntas, long respondidos,
+                                        long sinResponder, long correctas, long incorrectas,
+                                        BigDecimal porcentajeAciertos,
                                         List<DesempenoPorArea> porComponente, List<DesempenoPorArea> porCompetencia,
                                         List<RecomendacionDto> recomendaciones, String mensajeRecomendacion,
                                         List<DetalleDeIntento> detalle) {
 
         public static ResultadoSimulacroDto de(ResultadoDeSimulacro resultado, AlmacenDeImagenes imagenes) {
             return new ResultadoSimulacroDto(resultado.id(), resultado.fechaInicio(), resultado.fechaFin(),
-                    resultado.duracionMinutos(), resultado.tiempoUtilizadoSeg(), resultado.respondidos(),
-                    resultado.correctas(), resultado.incorrectas(), resultado.porcentajeAciertos(),
+                    resultado.duracionMinutos(), resultado.tiempoUtilizadoSeg(), resultado.totalPreguntas(),
+                    resultado.respondidos(), resultado.sinResponder(), resultado.correctas(), resultado.incorrectas(), resultado.porcentajeAciertos(),
                     resultado.porComponente(), resultado.porCompetencia(),
                     resultado.recomendaciones().stream().map(RecomendacionDto::de).toList(),
                     resultado.mensajeRecomendacion(),
@@ -173,7 +174,7 @@ public final class Respuestas {
                     detalle.enunciado(), imagenes.urlDe(detalle.imagenEnunciado()), detalle.componente(),
                     detalle.competencia(), detalle.nivel(), detalle.estadoEjercicio(), opciones,
                     detalle.esCorrecto(), detalle.nivelConfianza(), detalle.fechaHora(),
-                    detalle.retroalimentacion(), detalle.tipoError(), detalle.idSimulacro());
+                    detalle.retroalimentacion(), detalle.tipoError(), detalle.idSimulacro(), detalle.respondida());
         }
     }
 }

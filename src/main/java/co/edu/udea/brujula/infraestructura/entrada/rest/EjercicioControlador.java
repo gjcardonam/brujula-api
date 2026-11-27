@@ -7,6 +7,7 @@ import co.edu.udea.brujula.dominio.modelo.consulta.TarjetaDeEjercicio;
 import co.edu.udea.brujula.dominio.modelo.consulta.UsoDelEjercicio;
 import co.edu.udea.brujula.dominio.puerto.entrada.AbrirEjercicio;
 import co.edu.udea.brujula.dominio.puerto.entrada.BuscarSiguienteEjercicio;
+import co.edu.udea.brujula.dominio.puerto.entrada.SugerirEjercicio;
 import co.edu.udea.brujula.dominio.puerto.entrada.CambiarEstadoDeEjercicio;
 import co.edu.udea.brujula.dominio.puerto.entrada.ConsultarDetalleDeEjercicio;
 import co.edu.udea.brujula.dominio.puerto.entrada.ConsultarComponentesDelBanco;
@@ -24,6 +25,7 @@ import co.edu.udea.brujula.infraestructura.entrada.rest.dto.Respuestas.Ejercicio
 import co.edu.udea.brujula.infraestructura.entrada.rest.dto.Respuestas.EjercicioEstudianteDto;
 import co.edu.udea.brujula.infraestructura.entrada.rest.dto.Respuestas.PaginaDto;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -49,6 +51,7 @@ public class EjercicioControlador {
     private final ConsultarComponentesDelBanco componentesDelBanco;
     private final AbrirEjercicio apertura;
     private final BuscarSiguienteEjercicio siguiente;
+    private final SugerirEjercicio sugerencia;
     private final CrearEjercicio creacion;
     private final EditarEjercicio edicion;
     private final CambiarEstadoDeEjercicio cambioDeEstado;
@@ -56,13 +59,15 @@ public class EjercicioControlador {
     private final AlmacenDeImagenes imagenes;
 
     public EjercicioControlador(ListarEjercicios listado, ConsultarComponentesDelBanco componentesDelBanco,
-                                AbrirEjercicio apertura, BuscarSiguienteEjercicio siguiente, CrearEjercicio creacion,
+                                AbrirEjercicio apertura, BuscarSiguienteEjercicio siguiente,
+                                SugerirEjercicio sugerencia, CrearEjercicio creacion,
                                 EditarEjercicio edicion, CambiarEstadoDeEjercicio cambioDeEstado,
                                 ConsultarDetalleDeEjercicio consultaDeDetalle, AlmacenDeImagenes imagenes) {
         this.listado = listado;
         this.componentesDelBanco = componentesDelBanco;
         this.apertura = apertura;
         this.siguiente = siguiente;
+        this.sugerencia = sugerencia;
         this.creacion = creacion;
         this.edicion = edicion;
         this.cambioDeEstado = cambioDeEstado;
@@ -73,8 +78,17 @@ public class EjercicioControlador {
     @GetMapping
     public PaginaDto<TarjetaDeEjercicio> listar(@AuthenticationPrincipal ValidarSesion.Autenticado usuario,
                                                 @RequestParam(required = false) Long componente,
+                                                @RequestParam(required = false) Long competencia,
                                                 @RequestParam(defaultValue = "0") int pagina) {
-        return PaginaDto.de(listado.listar(usuario.esAdministrador(), componente, pagina));
+        return PaginaDto.de(listado.listar(usuario.id(), usuario.esAdministrador(),
+                new ListarEjercicios.Filtro(componente, competencia, pagina)));
+    }
+
+    @GetMapping("/sugerido")
+    public ResponseEntity<SugerirEjercicio.Sugerencia> sugerido(
+            @AuthenticationPrincipal ValidarSesion.Autenticado usuario) {
+        return sugerencia.sugerir(usuario.id()).map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @GetMapping("/componentes")
@@ -88,15 +102,16 @@ public class EjercicioControlador {
             return EjercicioAdminDto.de(consultaDeDetalle.detalle(id), imagenes);
         }
         AbrirEjercicio.ParaPracticar abierto = apertura.abrir(usuario.id(), id);
-        return EjercicioEstudianteDto.de(abierto.ejercicio(), abierto.intentosPrevios(), abierto.intentosRestantes(),
+        return EjercicioEstudianteDto.de(abierto.ejercicio(), abierto.intentosPrevios(), abierto.ultimoCorrecto(),
                 abierto.disponibleDesde(), imagenes);
     }
 
     @GetMapping("/{id}/siguiente")
     public Map<String, Object> siguiente(@AuthenticationPrincipal ValidarSesion.Autenticado usuario,
                                          @PathVariable Long id,
-                                         @RequestParam(required = false) Long componente) {
-        BuscarSiguienteEjercicio.Siguiente resultado = siguiente.buscar(usuario.id(), id, componente);
+                                         @RequestParam(required = false) Long componente,
+                                         @RequestParam(required = false) Long competencia) {
+        BuscarSiguienteEjercicio.Siguiente resultado = siguiente.buscar(usuario.id(), id, componente, competencia);
         return resultado.hayMas()
                 ? Map.of("hayMas", true, "idEjercicio", resultado.idEjercicio())
                 : Map.of("hayMas", false, "mensaje", resultado.mensaje());

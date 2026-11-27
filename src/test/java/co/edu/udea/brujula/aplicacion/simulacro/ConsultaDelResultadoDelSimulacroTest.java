@@ -75,7 +75,7 @@ class ConsultaDelResultadoDelSimulacroTest {
         assertEquals(List.of("Geometría", "Interpretación y representación"),
                 delPrimero.stream().map(Recomendacion::area).toList());
         assertEquals(List.of(), delSegundo.recomendaciones());
-        assertEquals("Tienes un buen desempeño general. Sigue practicando para mantenerlo.",
+        assertEquals("Te fue bien en todas las áreas. Sigue practicando para no perder el ritmo.",
                 delSegundo.mensajeRecomendacion());
     }
 

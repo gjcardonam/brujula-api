@@ -5,10 +5,9 @@ import java.util.List;
 
 public record Estadisticas(boolean sinDatos, String mensaje, Resumen resumen, List<Desempeno> porComponente,
                            List<Desempeno> porCompetencia, List<PorConfianza> porConfianza,
-                           ResumenDeSimulacros simulacros) {
+                           ResumenDeSimulacros simulacros, Progreso progreso) {
 
-    public static final String SIN_DATOS = "Aún no has resuelto ejercicios ni simulacros. Cuando practiques, "
-            + "aquí verás tu desempeño.";
+    public static final String SIN_DATOS = "Todavía no has respondido ningún ejercicio. Cuando empieces, aquí vas a ver tu avance.";
 
     public record Resumen(long intentados, long correctas, long incorrectas, BigDecimal porcentajeAciertos,
                           BigDecimal porcentajeDesaciertos) {

@@ -43,7 +43,7 @@ class RegistroDeIntentoTest {
     private final CatalogosEnMemoria catalogos = new CatalogosEnMemoria();
     // Sin límite de reintentos para los casos que responden varias veces el mismo ejercicio.
     private final ParametrosEnMemoria parametros = new ParametrosEnMemoria()
-            .con(ParametrosDelSistema.MAX_INTENTOS_PRACTICA, 100)
+            .con(ParametrosDelSistema.HORAS_ESPERA_TRAS_ACIERTO, 0)
             .con(ParametrosDelSistema.HORAS_ESPERA_REINTENTO, 0);
     private final CierreDeSimulacros cierre = new CierreDeSimulacros(simulacros, intentos, parametros);
     private final RegistroDeIntento registro = new RegistroDeIntento(intentos, ejercicios, catalogos, parametros,
@@ -138,24 +138,28 @@ class RegistroDeIntentoTest {
     }
 
     @Test
-    void en_practica_solo_deja_reintentar_una_vez_y_despues_de_la_espera() {
+    void en_practica_el_ejercicio_descansa_un_dia_si_falla_y_una_semana_si_acierta() {
         RelojFijo relojPropio = new RelojFijo();
         ParametrosEnMemoria porDefecto = new ParametrosEnMemoria();
         RegistroDeIntento limitado = new RegistroDeIntento(intentos, ejercicios, catalogos, porDefecto, simulacros,
                 new CierreDeSimulacros(simulacros, intentos, porDefecto), relojPropio);
         limitado.registrar(ESTUDIANTE, respuestaCon(ejercicio.opciones().get(1), 2));
 
-        Conflicto enEspera = assertThrows(Conflicto.class,
+        Conflicto trasFallar = assertThrows(Conflicto.class,
                 () -> limitado.registrar(ESTUDIANTE, respuestaCon(ejercicio.opciones().get(0), 3)));
-        assertEquals("REINTENTO_EN_ESPERA", enEspera.codigo());
+        assertEquals("REINTENTO_EN_ESPERA", trasFallar.codigo());
 
         relojPropio.avanzar(Duration.ofHours(24));
         limitado.registrar(ESTUDIANTE, respuestaCon(ejercicio.opciones().get(0), 3));
 
         relojPropio.avanzar(Duration.ofDays(3));
-        Conflicto agotado = assertThrows(Conflicto.class,
+        Conflicto trasAcertar = assertThrows(Conflicto.class,
                 () -> limitado.registrar(ESTUDIANTE, respuestaCon(ejercicio.opciones().get(0), 3)));
-        assertEquals("SIN_INTENTOS", agotado.codigo());
+        assertEquals("REINTENTO_EN_ESPERA", trasAcertar.codigo());
+
+        relojPropio.avanzar(Duration.ofDays(4));
+        limitado.registrar(ESTUDIANTE, respuestaCon(ejercicio.opciones().get(0), 3));
+        assertEquals(3, intentos.todos().size());
     }
 
     @Test

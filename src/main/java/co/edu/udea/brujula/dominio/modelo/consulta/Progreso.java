@@ -1,0 +1,27 @@
+package co.edu.udea.brujula.dominio.modelo.consulta;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+
+public record Progreso(List<Celda> mapa, Actividad actividad, Confianza confianza,
+                       List<PuntoDeSimulacro> simulacros, List<Logro> logros) {
+
+    public record Celda(Long idComponente, String componente, Long idCompetencia, String competencia,
+                        long intentos, long correctas, BigDecimal porcentaje) {
+    }
+
+    public record Actividad(int rachaActual, int mejorRacha, long ejerciciosEstaSemana, long diasEstaSemana) {
+    }
+
+    public record Confianza(long seguro, long seguroCorrectas, long dudando, long dudandoCorrectas) {
+    }
+
+    public record PuntoDeSimulacro(Long id, Instant fecha, long totalPreguntas, long correctas,
+                                   BigDecimal porcentaje) {
+    }
+
+    public record Logro(String clave, String nombre, String descripcion, long progreso, long meta,
+                        Instant obtenidoEn) {
+    }
+}

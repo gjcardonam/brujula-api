@@ -115,7 +115,8 @@ public final class Mapeador {
 
     public static Simulacro aDominio(SimulacroEntidad entidad) {
         return new Simulacro(entidad.getId(), entidad.getIdUsuario(), aDominio(entidad.getDuracion()),
-                entidad.getInicio(), entidad.getFin(), entidad.getEstado(), entidad.getTiempoUtilizadoSeg());
+                entidad.getInicio(), entidad.getFin(), entidad.getEstado(), entidad.getTiempoUtilizadoSeg(),
+                entidad.getTotalPreguntas() == null ? null : entidad.getTotalPreguntas().intValue());
     }
 
     public static Recomendacion aDominio(RecomendacionEntidad entidad) {

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 public record ResumenDeSimulacro(Long id, Instant fechaInicio, Instant fechaFin, int duracionMinutos,
-                                 Integer tiempoUtilizadoSeg, long respondidos, long correctas, long incorrectas,
+                                 Integer tiempoUtilizadoSeg, long totalPreguntas, long respondidos,
+                                 long sinResponder, long correctas, long incorrectas,
                                  BigDecimal porcentajeAciertos) {
 }

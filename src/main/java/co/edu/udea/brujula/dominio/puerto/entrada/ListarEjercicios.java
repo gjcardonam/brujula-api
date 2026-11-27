@@ -5,5 +5,8 @@ import co.edu.udea.brujula.dominio.modelo.consulta.TarjetaDeEjercicio;
 
 public interface ListarEjercicios {
 
-    Pagina<TarjetaDeEjercicio> listar(boolean esAdministrador, Long idComponente, int pagina);
+    record Filtro(Long idComponente, Long idCompetencia, int pagina) {
+    }
+
+    Pagina<TarjetaDeEjercicio> listar(Long idUsuario, boolean esAdministrador, Filtro filtro);
 }
